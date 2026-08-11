@@ -168,10 +168,18 @@ async function maakConcept(client, briefRaw, eigenDataRaw) {
     throw new MotorFout("Geen geldige briefing met anker. Zonder anker wordt er geen concept gemaakt.", 400);
   }
   const t = TYPES[brief.type];
-  const eigenData = str(eigenDataRaw, 4000);
+  /* Een 'eigen-data'-anker betekent: dit stuk rust op feiten van het merk zelf.
+     Die feiten staan in het merkprofiel, in 'Eigen vakkennis en bijzonderheden'.
+     Wordt er niets expliciet meegegeven, dan is dat veld de bron — anders zou
+     de planner onderwerpen kunnen aandragen die niemand ooit kan schrijven,
+     ook de autopilot niet, want die heeft geen invulveld. */
+  const eigenData = str(eigenDataRaw, 4000) || str(client && client.expertise, 4000);
 
   if (brief.anker.kind === "eigen-data" && !eigenData) {
-    throw new MotorFout("Anker is 'eigen-data' maar er is geen data meegegeven. Lever de feiten aan of kies een ander anker.", 400);
+    throw new MotorFout(
+      "Dit onderwerp rust op eigen gegevens van het merk, maar het veld 'Eigen vakkennis en bijzonderheden' in het merkprofiel is leeg. Vul dat veld en probeer opnieuw, of verwijder dit onderwerp.",
+      400
+    );
   }
 
   const prompt = `${clientBlok(client)}
@@ -340,8 +348,8 @@ function clientBlok(c) {
 MERK
 - Naam: ${c.name}${c.site ? " (" + c.site + ")" : ""}
 - Sector: ${c.sector || "onbekend"}
-${c.competitors.length ? "- Concurrenten: " + c.competitors.join(", ") : ""}
-${c.keywords.length ? "- Thema's: " + c.keywords.join(", ") : ""}
+${(c.competitors || []).length ? "- Concurrenten: " + c.competitors.join(", ") : ""}
+${(c.keywords || []).length ? "- Thema's: " + c.keywords.join(", ") : ""}
 ${c.expertise ? "- Eigen vakkennis en bijzonderheden: " + c.expertise : ""}
 ${c.tone ? "- Tone of voice: " + c.tone : ""}
 ${c.doelgroep ? "- Doelgroep: " + c.doelgroep : ""}`;
