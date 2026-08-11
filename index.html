@@ -190,6 +190,36 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
 .leeg h3{font-family:var(--ff-display);font-weight:400;font-size:24px;color:var(--ink);margin-bottom:9px}
 .fout{background:#fdeeec;border-radius:12px;padding:13px 16px;color:var(--rood);font-size:14px;margin-bottom:16px}
 .laden{text-align:center;padding:50px 20px;color:var(--muted)}
+/* Werkbalk onderaan: laat zien dat er iets gebeurt en hoe lang het al duurt.
+   Zonder dit lijkt een run van anderhalve minuut op een vastgelopen scherm. */
+.bezig{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;
+  background:var(--ink);color:#fff;border-radius:14px;padding:13px 18px 12px;
+  box-shadow:0 14px 40px rgba(0,0,0,.22);min-width:310px;max-width:calc(100vw - 32px)}
+.bezig .bz-r{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.3}
+.bezig .bz-r b{font-weight:600}
+.bezig .spin{border-color:rgba(255,255,255,.28);border-top-color:#fff;margin:0}
+.bezig .bz-t{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.7;font-size:13px}
+.bezig .bz-s{margin-top:8px;font-size:12px;opacity:.62;line-height:1.35}
+.bezig .bz-bar{margin-top:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.bezig .bz-bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .9s linear}
+/* Zichtbaarheidsscore */
+.zs{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.zs-k{display:flex;align-items:center;gap:12px}
+.zs-c{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.zs-c i{font-size:14px;font-weight:400;opacity:.5;font-style:normal}
+.zs-l{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px}
+.zs-l.s4{background:#E4F0E6;color:#26603A}.zs-l.s3{background:#EAF0DF;color:#4C6224}
+.zs-l.s2{background:#FBF0DC;color:#84611F}.zs-l.s1{background:#FBE4E2;color:#8E2C22}
+.zs-b{margin-left:auto;flex:1 1 120px;min-width:80px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.zs-b i{display:block;height:100%;border-radius:3px;background:var(--teal)}
+.zs-o{margin-top:12px;display:grid;gap:7px}
+.zs-o div{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--muted)}
+.zs-o span:first-child{flex:0 0 190px;color:var(--ink)}
+.zs-o em{font-variant-numeric:tabular-nums;font-style:normal;opacity:.55;flex:0 0 42px}
+.zs-adv{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
+.zs-adv b{color:var(--ink);font-weight:600;display:block;margin-bottom:4px}
+.zs-adv ul{margin:0;padding-left:17px}.zs-adv li{margin:3px 0}
+@media(max-width:620px){.zs-o span:first-child{flex:0 0 130px}}
 .spin{width:15px;height:15px;border:2px solid var(--line-strong);border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -266,6 +296,8 @@ let status = "concept";
 let openId = null;
 let selectie = new Set();
 let bezig = "";
+let bezigId = "";               // welk item er nu bewerkt wordt, voor het knoplabel
+let bezigStart = 0, bezigTimer = null, bezigTekst = "", bezigVerwacht = 60;
 let melding = "";
 let logOpen = false;
 let metingIndex = 0;
@@ -396,6 +428,62 @@ function render(){
 }
 function ganaar(v){ view = v; openId = null; selectie = new Set(); melding = ""; render(); }
 
+/* ------------------------------------------------- BEZIG-INDICATOR ---
+   Een run van anderhalve minuut zonder zichtbare voortgang leest als een
+   vastgelopen scherm. Daarom een balk onderaan met de verstreken tijd, de
+   gebruikelijke duur en wat de motor op dit moment doet. De teller werkt via
+   een eigen interval en niet via render(), zodat je tijdens het wachten in
+   een tekstveld kunt blijven typen zonder dat de cursor wegspringt. */
+const BEZIG = {
+  plan:    ["Onderwerpen zoeken", "Websearches doen en elk onderwerp aan een bron hangen.", 75],
+  schrijf: ["Stuk schrijven", "Zoeken, schrijven, bronnen nalopen en de zelfcontrole uitvoeren.", 100],
+  cron:    ["Autopilot draait", "Zo nodig eerst de backlog aanvullen, daarna schrijven.", 130],
+  meet:    ["Meting uitvoeren", "Elke vraag wordt afzonderlijk aan het model gesteld.", 120],
+  vragen:  ["Vragenset opstellen", "", 50],
+  batch:   ["Wijzigingen doorvoeren", "", 8],
+  profiel: ["Merkprofiel opslaan", "", 6],
+};
+let bezigSub = "";
+
+function startBezig(kind, id){
+  const t = BEZIG[kind] || ["Bezig", "", 30];
+  bezig = kind; bezigId = id || ""; bezigStart = Date.now();
+  bezigTekst = t[0]; bezigSub = t[1]; bezigVerwacht = t[2];
+  if(bezigTimer) clearInterval(bezigTimer);
+  bezigTimer = setInterval(bezigTick, 1000);
+  bezigTick();
+}
+function stopBezig(){
+  bezig = ""; bezigId = "";
+  if(bezigTimer){ clearInterval(bezigTimer); bezigTimer = null; }
+  bezigTick();
+}
+function bezigTick(){
+  let el = document.getElementById("bezigbar");
+  if(!bezig){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement("div");
+    el.id = "bezigbar"; el.className = "bezig";
+    el.innerHTML = '<div class="bz-r"><span class="spin"></span><b id="bz-k"></b>'
+      + '<span class="bz-t" id="bz-t"></span></div>'
+      + '<div class="bz-s" id="bz-s"></div><div class="bz-bar"><i id="bz-i"></i></div>';
+    document.body.appendChild(el);
+  }
+  const sec = Math.max(0, Math.round((Date.now() - bezigStart) / 1000));
+  $("bz-k").textContent = bezigTekst + "…";
+  $("bz-t").textContent = klok(sec);
+  $("bz-i").style.width = Math.min(96, Math.round((sec / Math.max(1, bezigVerwacht)) * 100)) + "%";
+  $("bz-s").textContent = sec > bezigVerwacht * 2
+    ? "Dit duurt langer dan gebruikelijk. Laat het scherm openstaan, hij is nog bezig — bij een storing komt er een melding."
+    : (bezigSub ? bezigSub + " Duurt meestal ongeveer " + duurTekst(bezigVerwacht) + "." : "Duurt meestal ongeveer " + duurTekst(bezigVerwacht) + ".");
+}
+function klok(s){ return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function duurTekst(s){
+  if(s < 60) return s + " seconden";
+  const m = Math.floor(s / 60), r = s % 60;
+  return r ? m + " minuut " + r + " seconden" : m + " minuut" + (m > 1 ? "en" : "");
+}
+
 /* ---------------------------------------------------- CONTENT --- */
 function renderContent(){
   const s = instellingen;
@@ -499,9 +587,133 @@ function blHTML(d){
     ${d.brief&&d.brief.invalshoek?`<div class="bl-sub">${esc(d.brief.invalshoek)}</div>`:""}
     ${d.laatsteFout?`<div class="bl-fout">${esc(d.laatsteFout)}</div>`:""}
   </div><div class="bl-a">
-    <button class="mini" onclick="schrijfNu('${d.id}')" ${bezig?"disabled":""}>Schrijf nu</button>
-    <button class="mini rood" onclick="verwijder('${d.id}')">Verwijderen</button>
+    <button class="mini" onclick="schrijfNu('${d.id}')" ${bezig?"disabled":""}>${bezigId===d.id?`<span class="spin"></span>Schrijven…`:"Schrijf nu"}</button>
+    <button class="mini rood" onclick="verwijder('${d.id}')" ${bezig?"disabled":""}>Verwijderen</button>
   </div></div>`;
+}
+
+/* ------------------------------------------- ZICHTBAARHEIDSSCORE ---
+   Een cijfer van 0 tot 100 over de vindbaarheid van dít stuk. Het meet
+   uitsluitend eigenschappen die mechanisch te controleren zijn en die er
+   aantoonbaar toe doen voor de manier waarop Google en de taalmodellen een
+   antwoord uit een pagina lichten: een zelfstandig leesbaar antwoordblok van
+   de juiste lengte, bronnen bij de feiten, echte vragen met korte antwoorden,
+   koppen om op te delen, meta binnen de afkaplengtes, en concreetheid.
+
+   Wat het NIET meet: of het stuk goed leest, of het waar is, en of het gaat
+   ranken. Dat blijft mensenwerk — de score is een controlelijst, geen oordeel.
+   Hij blokkeert daarom niets: goedkeuren kan bij elke stand. */
+function zichtbaarheid(d){
+  const W = s => String(s||"").trim().split(/\s+/).filter(Boolean).length;
+  const body = String(d.body||""), da = String(d.directAntwoord||"").trim();
+  const bronnen = (d.bronnen||[]).filter(b => b && (b.url || b.titel));
+  const metUrl = bronnen.filter(b => b && b.url).length;
+  const faq = (d.faq||[]).filter(f => f && f.vraag && f.antwoord);
+  const merknaam = String((merk&&merk.name)||"").trim();
+  const O = [];
+  const deel = (label, punten, max, advies) =>
+    O.push({ label, punten: Math.round(punten), max, advies: punten >= max - 0.01 ? "" : advies });
+
+  /* 1. Antwoordblok — 30. Het zwaarst, want dit is het stuk tekst dat een
+        taalmodel als antwoord overneemt. */
+  let p = 0, daw = W(da);
+  if(daw >= 40 && daw <= 60) p += 14;
+  else if(daw >= 33 && daw <= 72) p += 8;
+  const aanloop = /^(in dit artikel|dit artikel|hieronder|veel mensen|steeds meer|tegenwoordig|of je nu|wanneer je|er zijn|het is belangrijk)/i.test(da);
+  if(da && !aanloop) p += 8;
+  const verwijst = /^(dat|dit|deze|die|hij|zij|ze|daarom|daarmee|ook|maar|want)\b/i.test(da);
+  if(da && !verwijst) p += 8;
+  deel("Antwoordblok", p, 30, !da
+    ? "Er is geen direct antwoord. Dat is het blok dat Google en de taalmodellen overnemen; zonder dat blok mist dit stuk zijn belangrijkste kans."
+    : (daw < 40 || daw > 60)
+    ? `Het directe antwoord is ${daw} woorden. Onder de 40 mist een model context, boven de 60 kapt het af — herschrijf naar 40 tot 60.`
+    : aanloop ? "Het antwoord begint met een aanloop. Zet het antwoord zelf in de eerste zin."
+    : "Het antwoord begint met een verwijswoord en is daardoor niet los te lezen. Maak de eerste zin zelfstandig.");
+
+  /* 2. Bronnen — 15 */
+  p = 0;
+  if(metUrl >= 3) p += 10; else if(metUrl >= 1) p += 5;
+  const pct = (body.match(/\b\d+([.,]\d+)?\s?%/g)||[]).length;
+  const jaartallen = (body.match(/\b(19|20)\d{2}\b/g)||[]).length;
+  if(!(pct + jaartallen) || metUrl >= 1) p += 5;
+  deel("Bronnen bij de feiten", p, 15, metUrl === 0
+    ? "Geen bron met URL. Zonder bron is elk cijfer in de tekst een risico en pikt een taalmodel het niet op als feit."
+    : `${metUrl} ${metUrl===1?"bron":"bronnen"} met URL — drie of meer maakt het stuk aantoonbaar onderbouwd.`);
+
+  /* 3. FAQ — 15. Levert het FAQPage-schema en losse antwoordblokken. */
+  p = 0;
+  if(faq.length >= 3) p += 7; else if(faq.length >= 1) p += 3;
+  if(faq.length){
+    const goed = faq.filter(f => { const n = W(f.antwoord); return n >= 18 && n <= 65; }).length;
+    p += (goed / faq.length) * 8;
+  }
+  deel("Vragen en antwoorden", p, 15, faq.length < 3
+    ? `${faq.length} ${faq.length===1?"vraag":"vragen"} — met drie of meer wordt het FAQ-schema pas de moeite waard.`
+    : "Niet elk FAQ-antwoord zit tussen de 18 en 65 woorden. Te kort is geen antwoord, te lang wordt niet overgenomen.");
+
+  /* 4. Structuur — 15 */
+  p = 0;
+  const koppen = (body.match(/^#{2,3}\s+\S/gm)||[]).length;
+  const bw = W(body);
+  const alineas = body.split(/\n{2,}/).map(W);
+  const langste = alineas.length ? Math.max(...alineas) : 0;
+  if(koppen >= 3) p += 6; else if(koppen >= 1) p += 3;
+  if(bw >= 400 && bw <= 1100) p += 5; else if(bw >= 300) p += 2;
+  if(langste <= 120) p += 4; else if(langste <= 170) p += 2;
+  deel("Structuur", p, 15, koppen < 3
+    ? `${koppen} ${koppen===1?"kop":"koppen"} in de body. Met drie of meer kan een model losse stukken oppakken.`
+    : bw < 400 ? `${bw} woorden is kort voor dit soort pagina — mik op 400 tot 900.`
+    : langste > 120 ? "Er zit een alinea van meer dan 120 woorden in. Knip die op."
+    : `${bw} woorden — dat is aan de lange kant; korter is voor extractie meestal beter.`);
+
+  /* 5. Meta — 15 */
+  p = 0;
+  const mt = String(d.metaTitle||""), md = String(d.metaDescription||"");
+  if(mt.length >= 30 && mt.length <= 60) p += 5; else if(mt.length) p += 2;
+  if(merknaam && mt.toLowerCase().includes(merknaam.toLowerCase())) p += 2; else if(!merknaam) p += 2;
+  if(md.length >= 110 && md.length <= 158) p += 6; else if(md.length) p += 3;
+  const sl = String(d.slug||"").split("-").filter(Boolean);
+  if(sl.length >= 2 && sl.length <= 6) p += 2;
+  deel("Meta en slug", p, 15,
+    mt.length > 60 ? `Metatitel is ${mt.length} tekens; Google kapt rond de 60.`
+    : mt.length < 30 ? `Metatitel is ${mt.length} tekens — dat is kort, je laat ruimte liggen.`
+    : md.length > 158 ? `Metabeschrijving is ${md.length} tekens; kap op 155.`
+    : md.length < 110 ? `Metabeschrijving is ${md.length} tekens — 110 tot 155 vult het zoekresultaat.`
+    : merknaam && !mt.toLowerCase().includes(merknaam.toLowerCase()) ? `Zet "${merknaam}" in de metatitel.`
+    : `De slug heeft ${sl.length} woorden — twee tot zes leest het best.`);
+
+  /* 6. Merk en concreetheid — 10. Nul keer de merknaam is een gemiste kans om
+        met het merk geassocieerd te worden; tien keer leest als een brochure. */
+  p = 0;
+  const noem = merknaam ? (body.toLowerCase().split(merknaam.toLowerCase()).length - 1) : 0;
+  if(!merknaam) p += 5; else if(noem >= 1 && noem <= 6) p += 5; else if(noem > 6) p += 2;
+  const concreet = /\b\d+([.,]\d+)?\s?(%|°|graden|jaar|cm|mm|kg|euro|€)/i.test(body) || pct > 0;
+  if(concreet) p += 5;
+  deel("Merk en concreetheid", p, 10, noem === 0 && merknaam
+    ? `De merknaam komt niet in de tekst voor. Eén tot vier keer helpt de koppeling tussen dit antwoord en ${merknaam}.`
+    : noem > 6 ? `De merknaam staat ${noem} keer in de tekst — dat leest als een brochure.`
+    : "Er staan geen concrete getallen of maten in. Cijfers met eenheid worden vaker als feit overgenomen.");
+
+  const score = Math.max(0, Math.min(100, O.reduce((s,x) => s + x.punten, 0)));
+  const [label, klasse] = score >= 85 ? ["sterk","s4"] : score >= 70 ? ["goed","s3"]
+                        : score >= 55 ? ["matig","s2"] : ["zwak","s1"];
+  return { score, label, klasse, onderdelen: O };
+}
+
+function zsHTML(d){
+  const z = zichtbaarheid(d);
+  const adv = z.onderdelen.filter(o => o.advies).slice(0, 3);
+  return `<div class="zs">
+    <div class="zs-k">
+      <span class="zs-c">${z.score}<i>/100</i></span>
+      <span class="zs-l ${z.klasse}">${z.label}</span>
+      <span class="zs-b"><i style="width:${z.score}%"></i></span>
+    </div>
+    <div class="zs-o">${z.onderdelen.map(o=>
+      `<div><span>${esc(o.label)}</span><em>${o.punten}/${o.max}</em></div>`).join("")}</div>
+    ${adv.length?`<div class="zs-adv"><b>Wat dit stuk sterker maakt</b><ul>${
+      adv.map(o=>`<li>${esc(o.advies)}</li>`).join("")}</ul></div>`:""}
+  </div>`;
 }
 
 function kaartHTML(d){
@@ -525,6 +737,7 @@ function kaartHTML(d){
       const p = c.aandachtspunten||[];
       h += `<div class="checks ${p.length?"":"ok"}"><b>${p.length?"Aandachtspunten":"Zelfcontrole schoon"}</b>${p.length?`<ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"Lengte, direct antwoord, bronnen, meta en formulering zijn in orde."}</div>`;
     }
+    h += zsHTML(d);
   }
   h += `<div class="k-a"><button class="mini" onclick="klap('${d.id}')">${uit?"Inklappen":"Openen en beoordelen"}</button>`;
   if(d.status==="concept"){
@@ -628,7 +841,7 @@ function merkPayload(){
 async function vulBacklog(){
   if(bezig) return;
   const hoeveel = Math.max(3, Math.min(10, instellingen.planVoorraad - backlog().length));
-  bezig = "plan"; melding = ""; render();
+  startBezig("plan"); melding = ""; render();
   try{
     const d = await api("/api/content", { method:"POST", body: JSON.stringify({
       mode:"plan", client: merkPayload(), aantal: hoeveel, types: instellingen.types,
@@ -638,12 +851,12 @@ async function vulBacklog(){
     await laadDrafts();
     status = "gepland";
   }catch(err){ melding = "Backlog aanvullen lukte niet: " + err.message; }
-  bezig = ""; render();
+  stopBezig(); render();
 }
 
 async function schrijfNu(id){
   if(bezig) return;
-  bezig = "schrijf"; melding = ""; render();
+  startBezig("schrijf", id); melding = ""; render();
   try{
     const d = await api("/api/content", { method:"POST", body: JSON.stringify({
       mode:"draft", planId:id, client: merkPayload()
@@ -655,19 +868,19 @@ async function schrijfNu(id){
     melding = err.message;
     try{ await laadDrafts(); }catch(e){}
   }
-  bezig = ""; render();
+  stopBezig(); render();
 }
 
 async function draaiNu(){
   if(bezig) return;
-  bezig = "cron"; melding = ""; render();
+  startBezig("cron"); melding = ""; render();
   try{
     const d = await api("/api/cron?run=1", { method:"GET" });
     await laadCron();
     await laadDrafts();
     if(d && d.geschreven === 0) melding = "De run schreef niets. Reden: " + ((d.regels||[]).join(" · ") || "onbekend");
   }catch(err){ melding = "Handmatig draaien lukte niet: " + err.message; }
-  bezig = ""; logOpen = true; render();
+  stopBezig(); logOpen = true; render();
 }
 
 async function zetStatus(id, st){
@@ -684,7 +897,7 @@ async function zetStatus(id, st){
 async function batch(st){
   const ids = [...selectie];
   if(!ids.length || bezig) return;
-  bezig = "batch"; render();
+  startBezig("batch"); render();
   let mis = 0;
   for(const id of ids){
     try{
@@ -693,7 +906,7 @@ async function batch(st){
       if(i>=0) drafts[i] = { ...drafts[i], ...r.draft };
     }catch(err){ mis++; }
   }
-  selectie = new Set(); bezig = "";
+  selectie = new Set(); stopBezig();
   melding = mis ? `${mis} van de ${ids.length} niet bijgewerkt.` : "";
   render();
 }
@@ -917,14 +1130,14 @@ function grafiekHTML(){
 
 async function maakVragen(){
   if(bezig) return;
-  bezig = "vragen"; melding = ""; render();
+  startBezig("vragen"); melding = ""; render();
   try{
     const d = await api("/api/measure", { method:"POST", body: JSON.stringify({ mode:"vragen", client: merkPayload(), aantal: 8 }) });
     noteUsage(d.kosten);
     const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ instellingen:{ vragen: d.vragen || [] } }) });
     instellingen = r.instellingen;
   }catch(err){ melding = "Vragen opstellen lukte niet: " + err.message; }
-  bezig = ""; render();
+  stopBezig(); render();
 }
 
 async function wisVragen(){
@@ -938,14 +1151,14 @@ async function wisVragen(){
 
 async function doeMeting(){
   if(bezig) return;
-  bezig = "meet"; melding = ""; render();
+  startBezig("meet"); melding = ""; render();
   try{
     const d = await api("/api/measure", { method:"POST", body: JSON.stringify({ mode:"meet", client: merkPayload(), vragen: instellingen.vragen }) });
     noteUsage(d.kosten);
     const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ meting: d.meting }) });
     metingen = r.metingen || []; metingIndex = 0;
   }catch(err){ melding = "De meting is niet gelukt: " + err.message; }
-  bezig = ""; render();
+  stopBezig(); render();
 }
 
 /* ---------------------------------------------------- START --- */
