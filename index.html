@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Contentmachine</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&display=swap">
+<style>
+/* ============================================================
+   CONTENTMACHINE — beheeromgeving voor één merk
+   Backlog, autopilot, redactiewachtrij en de zichtbaarheidsmeting.
+   Geen radar, geen trends, geen klantbeheer: dit is één product
+   voor één merk. De merknaam komt uit /api/config.
+   ============================================================ */
+:root{
+  --ink:#141A14; --cream:#F4F6F3; --white:#fff;
+  --teal:#274A58; --teal-dark:#1D3945; --gold:#B99055;
+  --line:rgba(20,26,20,.13); --line-strong:rgba(20,26,20,.22);
+  --muted:rgba(20,26,20,.52); --green:#2f9e5f; --rood:#a63a2c;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(30,28,24,.04), 0 8px 24px rgba(30,28,24,.05);
+  --shadow-hi:0 2px 6px rgba(30,28,24,.06), 0 18px 44px rgba(30,28,24,.10);
+  --ff:"Clashgrotesk","Clash Grotesk",-apple-system,"Segoe UI",Arial,sans-serif;
+  --ff-display:"ivymode","Prata",Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font-family:var(--ff);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-weight:500;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:inherit}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:rgba(20,26,20,.06);padding:1px 5px;border-radius:5px}
+
+.app{max-width:1120px;margin:0 auto;padding:34px 24px 90px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.brand{display:flex;align-items:baseline;gap:11px}
+.brand h1{font-family:var(--ff-display);font-weight:400;font-size:27px}
+.brand .tag{font-size:11px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+.dag{font-size:13px;color:var(--muted)}
+
+.nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:var(--white);border-radius:80px;padding:9px 19px;font-size:14px;color:var(--muted);box-shadow:var(--shadow);transition:all .16s ease}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip b{font-weight:600}
+.chip.rechts{margin-left:auto}
+
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--teal);color:#fff;border-radius:80px;padding:11px 21px;font-size:13.5px;font-weight:500;transition:background .16s ease}
+.btn:hover{background:var(--teal-dark)}
+.btn.sm{padding:8px 15px;font-size:13px}
+.btn.groen{background:var(--green)}
+.btn.groen:hover{filter:brightness(.93)}
+.btn[disabled]{opacity:.45;cursor:default}
+.mini{display:inline-flex;align-items:center;gap:6px;border-radius:80px;padding:8px 15px;font-size:12.5px;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink);transition:background .16s ease}
+.mini:hover{background:rgba(20,26,20,.05)}
+.mini.groen{background:var(--green);color:#fff;box-shadow:none}
+.mini.rood{color:var(--rood);box-shadow:inset 0 0 0 1px rgba(200,60,44,.4)}
+.mini[disabled]{opacity:.45;cursor:default}
+
+/* autopilot */
+.ap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px;box-shadow:var(--shadow)}
+.ap.on{border-color:rgba(47,158,95,.45);box-shadow:0 0 0 3px rgba(47,158,95,.08),var(--shadow)}
+.sw{position:relative;flex:0 0 auto;width:46px;height:24px;border-radius:999px;background:rgba(20,26,20,.14);transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.sw.on{background:var(--green)}
+.sw.on:after{transform:translateX(22px)}
+.ap-t{display:flex;flex-direction:column;gap:2px;min-width:200px}
+.ap-t b{font-size:15px;font-weight:500}
+.ap-t span{font-size:12.5px;color:var(--muted)}
+.ap-f{display:flex;gap:15px;flex-wrap:wrap}
+.ap-f label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+.num{width:58px;border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:center;font-variant-numeric:tabular-nums;margin-top:3px}
+.ap-two{display:flex;align-items:center;gap:6px}
+.ap-two span{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0}
+.ap-r{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.ap-r .last{font-size:11.5px;color:var(--muted)}
+
+/* tellers */
+.bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:15px 20px;margin-bottom:14px;box-shadow:var(--shadow);font-size:13px;color:var(--muted)}
+.bar .grow{flex:1}
+.bar label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px}
+.meter{display:flex;align-items:baseline;gap:6px}
+.meter b{font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.meter.let b{color:var(--rood)}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;max-width:760px;margin-bottom:18px}
+
+/* filters */
+.fils{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.fil{border:1px solid var(--line);background:var(--white);border-radius:80px;padding:7px 15px;font-size:13px;color:var(--muted);transition:all .16s}
+.fil.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.telling{margin-left:auto;font-size:12.5px;color:var(--muted)}
+
+/* batch */
+.batch{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.batch.on{border-color:var(--ink)}
+.batch .grow{flex:1}
+.batch label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
+
+/* backlogrij */
+.bl{display:flex;align-items:flex-start;gap:16px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:9px;box-shadow:var(--shadow)}
+.bl-b{flex:1;min-width:0}
+.bl-t{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px}
+.bl-titel{font-size:15px;font-weight:500;line-height:1.35}
+.bl-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.bl-fout{font-size:12px;color:var(--rood);margin-top:5px}
+.pog{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--rood);background:#fdeeec;border-radius:999px;padding:3px 8px}
+.bl-a{flex:0 0 auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+
+/* conceptkaart */
+.kaart{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:12px;box-shadow:var(--shadow)}
+.kaart.open{box-shadow:var(--shadow-hi)}
+.kaart.pick{box-shadow:0 0 0 2px var(--ink),var(--shadow)}
+.k-t{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.badge{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;background:var(--cream);border-radius:80px;padding:4px 10px;color:var(--muted)}
+.badge.gepland{background:#eef2f4;color:var(--teal)}
+.badge.concept{background:#fff4e5;color:#9a5b00}
+.badge.goedgekeurd{background:#e8f6ee;color:#1f7a45}
+.badge.afgewezen{background:#f1efec;color:var(--muted)}
+.badge.gepubliceerd{background:var(--ink);color:#fff}
+.anker{font-size:11px;color:var(--muted)}
+.anker a{text-decoration:underline;text-underline-offset:2px}
+.rechts{margin-left:auto;font-size:11px;color:var(--muted)}
+.kaart h3{font-size:16.5px;font-weight:600;line-height:1.35;margin-bottom:10px}
+.antw{background:var(--cream);border-left:3px solid var(--green);border-radius:12px;padding:13px 15px;margin:10px 0 12px;font-size:14.5px}
+.antw span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.k-m{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.checks{margin-top:11px;background:#fff8f7;border-radius:12px;padding:11px 14px;font-size:12.5px;color:#8a3128}
+.checks b{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px;color:#b3453a}
+.checks ul{margin:0;padding-left:16px}
+.checks.ok{background:#f2f8f4;color:#2b6b45}
+.checks.ok b{color:var(--green)}
+.k-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+
+/* editor */
+.ed{margin-top:17px;border-top:1px solid var(--line);padding-top:17px}
+.veld{margin-bottom:12px}
+.veld label{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.veld input,.veld textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfbf9;outline:none;resize:vertical;line-height:1.6;color:var(--ink)}
+.veld input:focus,.veld textarea:focus{border-color:var(--teal);background:#fff}
+.veld .cnt{float:right;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.veld .cnt.over{color:var(--rood)}
+.sub{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.lijst{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.lijst a{text-decoration:underline;text-underline-offset:2px}
+.jsonld{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.5;background:#1a1a18;color:#d9d6cf;border-radius:12px;padding:13px;overflow-x:auto;white-space:pre}
+
+/* logboek */
+.log{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.log:last-child{border-bottom:none}
+.log .t{flex:0 0 108px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.log .n.ja{color:var(--green);font-weight:500}
+.log .b{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.log .r{flex:1 1 100%;color:var(--muted);font-size:12px;line-height:1.45}
+.log .r b{color:var(--rood)}
+
+/* meting */
+.m-kop{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.m-score{background:var(--ink);color:#fff;border-radius:var(--radius);padding:22px 26px;min-width:180px}
+.m-score .n{font-family:var(--ff-display);font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.m-score .l{font-size:12px;color:rgba(255,255,255,.6);margin-top:6px}
+.m-score .d{font-size:12px;color:rgba(255,255,255,.45);margin-top:9px}
+.m-tiles{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:11px}
+.m-tile{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow)}
+.m-tile .n{font-size:23px;font-weight:500;font-variant-numeric:tabular-nums}
+.m-tile .l{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.graf{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px 14px;margin-bottom:16px;box-shadow:var(--shadow);overflow-x:auto}
+.graf svg{display:block;max-width:100%;height:auto}
+.graf .kop{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.m-q{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 17px;margin-bottom:9px;box-shadow:var(--shadow)}
+.m-q .rij{display:flex;gap:10px;align-items:flex-start}
+.m-q .dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:6px}
+.m-q .dot.ja{background:var(--green)} .m-q .dot.nee{background:var(--muted)} .m-q .dot.fout{background:var(--rood)}
+.m-q .fase{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.m-q .frag{font-size:12.5px;color:var(--muted);background:var(--cream);border-radius:10px;padding:10px 12px;margin-top:8px;font-style:italic}
+.m-q .conc{font-size:12px;color:var(--muted);margin-top:6px}
+.src{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.src:last-child{border-bottom:none}
+.src .c{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.src.eigen{color:var(--green);font-weight:500}
+.vrij{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vfase{flex:0 0 80px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.kop-l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.kop-l:after{content:"";flex:1;height:1px;background:var(--line)}
+.leeg{text-align:center;padding:60px 20px;color:var(--muted)}
+.leeg h3{font-family:var(--ff-display);font-weight:400;font-size:24px;color:var(--ink);margin-bottom:9px}
+.fout{background:#fdeeec;border-radius:12px;padding:13px 16px;color:var(--rood);font-size:14px;margin-bottom:16px}
+.laden{text-align:center;padding:50px 20px;color:var(--muted)}
+.spin{width:15px;height:15px;border:2px solid var(--line-strong);border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,26,20,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;z-index:900}
+.ov.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);padding:28px;max-width:600px;width:100%;box-shadow:var(--shadow-hi)}
+.modal h3{font-family:var(--ff-display);font-weight:400;font-size:23px;margin-bottom:6px}
+.modal .intro{font-size:13.5px;color:var(--muted);margin-bottom:20px}
+.modal .acts{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+
+@media (max-width:760px){
+  .app{padding:22px 16px 70px}
+  .ap-r{margin-left:0;align-items:flex-start}
+  .bl{flex-direction:column}
+  .bl-a{justify-content:flex-start}
+  .m-score{width:100%}
+  .log .t{flex:0 0 100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1 id="merkNaam">Contentmachine</h1><span class="tag" id="merkTag">CONTENT</span></div>
+    <div class="dag" id="dag"></div>
+  </header>
+
+  <div class="nav" id="nav"></div>
+  <main id="main"><div class="laden"><span class="spin"></span>Laden…</div></main>
+</div>
+
+<div class="ov" id="ov">
+  <div class="modal">
+    <h3>Merkprofiel</h3>
+    <p class="intro">Hieruit haalt de contentmotor alles wat hij over het merk mag beweren. Wat hier niet staat en niet in een gevonden bron zit, schrijft hij niet op.</p>
+    <div class="veld"><label>Naam</label><input id="p-name"></div>
+    <div class="veld"><label>Sector en markt</label><input id="p-sector" placeholder="Bijv. beddenfabrikant, Nederland"></div>
+    <div class="veld"><label>Website</label><input id="p-site" placeholder="ubica.nl"></div>
+    <div class="veld"><label>Concurrenten (maximaal 4, kommagescheiden)</label><input id="p-comp"></div>
+    <div class="veld"><label>Thema's (kommagescheiden)</label><input id="p-kw"></div>
+    <div class="veld"><label>Eigen vakkennis en bijzonderheden</label><textarea id="p-exp" rows="4" placeholder="Bijv. beddenmaker sinds 1926, alles uit eigen fabriek in Nederland, jubileummodel Festen"></textarea></div>
+    <div class="veld"><label>Tone of voice</label><input id="p-tone" placeholder="Bijv. rustig, vakkundig, geen superlatieven"></div>
+    <div class="veld"><label>Doelgroep</label><input id="p-doel" placeholder="Bijv. 45+, kwaliteitsbewust, orienteert zich in de winkel"></div>
+    <div class="acts">
+      <button class="mini" onclick="sluitModal()">Annuleren</button>
+      <button class="btn" onclick="bewaarProfiel()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONTENTMACHINE — één merk, twee tabbladen.
+   Data: /api/brand (profiel, instellingen, metingen),
+         /api/drafts (backlog en concepten), /api/cron (autopilot).
+   Alle endpoints zijn server-side vastgeklonken aan één klant via
+   ENKELE_KLANT, dus deze omgeving kan niet bij andere merken komen.
+   ============================================================ */
+
+const MERK = { naam: "Contentmachine", tag: "CONTENT" };
+const KEY_STORE = "cm:key";
+const USAGE_STORE = "cm:usage";
+
+const STATUSSEN = ["gepland","concept","goedgekeurd","afgewezen","gepubliceerd"];
+const STATUS_LABEL = { gepland:"Backlog", concept:"Te beoordelen", goedgekeurd:"Goedgekeurd", afgewezen:"Afgewezen", gepubliceerd:"Gepubliceerd" };
+const TYPE_LABEL = { kennisbank:"Kennisbank", dealer:"Verkooppunt", merk:"Merk", insight:"Inhaker" };
+
+let merk = null, instellingen = null, metingen = [];
+let drafts = null;              // null = nog niet geladen
+let cronInfo = null;
+let view = "content";
+let status = "concept";
+let openId = null;
+let selectie = new Set();
+let bezig = "";
+let melding = "";
+let logOpen = false;
+let metingIndex = 0;
+let eigenUsage = {};
+
+const $ = (id)=>document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escAttr = s => esc(s).replace(/javascript:/gi,"");
+const euro = n => "$" + (Math.round(Number(n||0)*100)/100).toFixed(2);
+const vandaagKey = ()=> new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Amsterdam"});
+function fmtDatum(k){
+  const [y,m,d] = String(k).slice(0,10).split("-");
+  const mnd = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+  return `${parseInt(d)} ${mnd[parseInt(m)-1]} ${y}`;
+}
+const fmtTijd = ts => new Date(ts).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+function domein(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function favicon(u){
+  const d = domein(u);
+  if(!d) return "";
+  return `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=32" width="14" height="14" alt="" loading="lazy" style="vertical-align:-2px;border-radius:3px" onerror="this.style.visibility='hidden'">`;
+}
+
+/* ---------- toegang en verzoeken ---------- */
+function code(opnieuw){
+  let k = localStorage.getItem(KEY_STORE) || "";
+  if(!k || opnieuw){
+    k = (window.prompt("Toegangscode voor de contentmachine:") || "").trim();
+    if(k) localStorage.setItem(KEY_STORE, k);
+  }
+  return k.trim();
+}
+async function api(path, opts){
+  let k = code(false);
+  if(!k) throw new Error("Geen toegangscode ingevoerd");
+  const doe = kk => fetch(path, { ...opts, headers:{ "Content-Type":"application/json", "x-access-key":kk, ...(opts&&opts.headers||{}) } });
+  let r = await doe(k);
+  if(r.status === 401){
+    localStorage.removeItem(KEY_STORE);
+    k = code(true);
+    if(!k) throw new Error("Geen toegangscode ingevoerd");
+    r = await doe(k);
+  }
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error || ("Serverfout (" + r.status + ")"));
+  return d;
+}
+
+/* ---------- kosten ---------- */
+/* Eigen handelingen houden we per browser bij; wat de autopilot verbruikte komt
+   uit het cron-logboek en is dus voor iedereen gelijk. */
+function noteUsage(k){
+  if(!k) return;
+  const d = vandaagKey();
+  if(!eigenUsage[d]) eigenUsage[d] = { usd:0, ws:0, calls:0 };
+  eigenUsage[d].usd += Number(k.geschatBedrag||0);
+  eigenUsage[d].ws  += Number(k.websearches||0);
+  eigenUsage[d].calls += 1;
+  try{ localStorage.setItem(USAGE_STORE, JSON.stringify(eigenUsage)); }catch(e){}
+}
+function kostenVandaag(){
+  const e = eigenUsage[vandaagKey()] || {usd:0,ws:0,calls:0};
+  const c = (cronInfo && cronInfo.vandaag) || {usd:0,websearches:0,runs:0};
+  return { usd:(e.usd||0)+(c.usd||0), runs:c.runs||0, calls:e.calls||0 };
+}
+function kostenMaand(){
+  const m = vandaagKey().slice(0,7);
+  let usd = 0, ws = 0;
+  Object.entries(eigenUsage).forEach(([d,u])=>{ if(d.slice(0,7)===m){ usd+=u.usd||0; ws+=u.ws||0; } });
+  ((cronInfo&&cronInfo.log)||[]).forEach(r=>{
+    if(String(r.start||"").slice(0,7)!==m) return;
+    if(r.kosten){ usd += r.kosten.geschatBedrag||0; ws += r.kosten.websearches||0; }
+  });
+  return { usd, ws };
+}
+
+/* ---------- laden ---------- */
+async function laadConfig(){
+  try{
+    const r = await fetch("/api/config");
+    if(!r.ok) return;
+    const c = await r.json();
+    if(c.naam) MERK.naam = c.naam;
+    if(c.tag) MERK.tag = c.tag;
+  }catch(e){}
+}
+async function laadBrand(){
+  const d = await api("/api/brand", { method:"GET" });
+  merk = d.merk; instellingen = d.instellingen; metingen = d.metingen || [];
+}
+async function laadDrafts(){
+  const [alles, gepland] = await Promise.all([
+    api("/api/drafts?slim=1&limit=500", { method:"GET" }),
+    api("/api/drafts?status=gepland&limit=100", { method:"GET" })
+  ]);
+  const vol = {};
+  (gepland.drafts||[]).forEach(d=>{ vol[d.id] = d; });
+  drafts = (alles.drafts||[]).map(d=> vol[d.id] || d);
+}
+async function laadCron(){
+  try{ cronInfo = await api("/api/cron", { method:"GET" }); }
+  catch(err){ cronInfo = { fout: err.message }; }
+}
+
+/* ---------- rekenhulp ---------- */
+const backlog = ()=> (drafts||[]).filter(d=>d.status==="gepland");
+function gemaaktVandaag(){
+  const v = vandaagKey();
+  return (drafts||[]).filter(d=>d.status!=="gepland" && String(d.createdAt||"").slice(0,10)===v).length;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(){
+  $("merkNaam").textContent = MERK.naam;
+  $("merkTag").textContent = MERK.tag;
+  $("dag").textContent = new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  const teBeoordelen = (drafts||[]).filter(d=>d.status==="concept").length;
+  $("nav").innerHTML =
+    `<button class="chip ${view==="content"?"active":""}" onclick="ganaar('content')">Content${teBeoordelen?` <b>${teBeoordelen}</b>`:""}</button>` +
+    `<button class="chip ${view==="meting"?"active":""}" onclick="ganaar('meting')">Zichtbaarheid</button>` +
+    `<button class="chip rechts" onclick="openModal()">Merkprofiel</button>`;
+
+  if(!merk){ $("main").innerHTML = `<div class="laden"><span class="spin"></span>Laden…</div>`; return; }
+  if(view === "meting") renderMeting(); else renderContent();
+}
+function ganaar(v){ view = v; openId = null; selectie = new Set(); melding = ""; render(); }
+
+/* ---------------------------------------------------- CONTENT --- */
+function renderContent(){
+  const s = instellingen;
+  const gemaakt = gemaaktVandaag();
+  const over = Math.max(0, s.dagplafond - gemaakt);
+  const bl = backlog();
+  const kv = kostenVandaag(), km = kostenMaand();
+  const aan = !!s.autopilot;
+
+  let h = `<div class="ap ${aan?"on":""}">
+    <button class="sw ${aan?"on":""}" onclick="zetAutopilot(${!aan})" title="${aan?"Autopilot uitzetten":"Autopilot aanzetten"}"></button>
+    <div class="ap-t"><b>Autopilot ${aan?"aan":"uit"}</b>
+      <span>${aan ? `schrijft zelf tussen ${s.vensterVan}:00 en ${s.vensterTot}:00, tot ${s.dagplafond} per dag`
+                  : "er wordt niets geschreven tot je hem aanzet"}</span></div>
+    <div class="ap-f">
+      <label>Venster<div class="ap-two">
+        <input class="num" type="number" min="0" max="23" value="${s.vensterVan}" onchange="zetInstelling('vensterVan',this.value)">
+        <span>tot</span>
+        <input class="num" type="number" min="1" max="24" value="${s.vensterTot}" onchange="zetInstelling('vensterTot',this.value)">
+      </div></label>
+      <label>Per dag<input class="num" type="number" min="0" max="60" value="${s.dagplafond}" onchange="zetInstelling('dagplafond',this.value)"></label>
+      <label>Voorraad<input class="num" type="number" min="2" max="40" value="${s.planVoorraad}" onchange="zetInstelling('planVoorraad',this.value)"></label>
+    </div>
+    <div class="ap-r">
+      <button class="btn sm" onclick="draaiNu()" ${bezig?"disabled":""}>${bezig==="cron"?"Bezig…":"Nu draaien"}</button>
+      <span class="last">${cronTekst()}</span>
+    </div></div>`;
+
+  h += `<div class="bar">
+    <div><label>Vandaag geschreven</label><div class="meter ${over===0?"let":""}"><b>${gemaakt}</b><span>van ${s.dagplafond}</span></div></div>
+    <div><label>In de backlog</label><div class="meter ${bl.length===0?"let":""}"><b>${bl.length}</b><span>onderwerpen</span></div></div>
+    <div><label>Kosten vandaag</label><div class="meter"><b>${euro(kv.usd)}</b><span>· ${kv.runs} runs</span></div></div>
+    <div><label>Deze maand</label><div class="meter"><b>${euro(km.usd)}</b><span>· ${km.ws} zoekacties</span></div></div>
+    <div class="grow"></div>
+    <div><button class="btn" onclick="vulBacklog()" ${bezig?"disabled":""}>${bezig==="plan"?"Onderwerpen zoeken…":"Backlog aanvullen"}</button></div>
+  </div>`;
+
+  h += `<div class="hint">Bedragen zijn schattingen op basis van werkelijk tokengebruik, inclusief wat de autopilot verbruikte. Een concept ontstaat alleen met een verifieerbaar anker: een aantoonbare zoekvraag, eigen data of vastgelegde vakkennis. Zonder anker geen concept — die weigeringen staan in het logboek onderaan.</div>`;
+
+  if(melding) h += `<div class="fout">${esc(melding)}</div>`;
+
+  if(drafts === null){ h += `<div class="laden"><span class="spin"></span>Content ophalen…</div>`; $("main").innerHTML = h; return; }
+
+  const per = {};
+  STATUSSEN.forEach(st=>{ per[st] = drafts.filter(d=>d.status===st).length; });
+  h += `<div class="fils">` + STATUSSEN.map(st=>
+    `<button class="fil ${status===st?"active":""}" onclick="zetFilter('${st}')">${STATUS_LABEL[st]}${per[st]?` (${per[st]})`:""}</button>`
+  ).join("") + `<span class="telling">${drafts.length} in totaal</span></div>`;
+
+  const zicht = drafts.filter(d=>d.status===status);
+
+  if(status === "concept" && zicht.length){
+    const n = selectie.size, alles = n===zicht.length && n>0;
+    h += `<div class="batch ${n?"on":""}">
+      <label><input type="checkbox" ${alles?"checked":""} onchange="kiesAlles(${alles?"false":"true"})"> Alles</label>
+      <span>${n ? `${n} geselecteerd` : "selecteer om in batch te beoordelen"}</span>
+      <div class="grow"></div>
+      <button class="mini groen" onclick="batch('goedgekeurd')" ${n&&!bezig?"":"disabled"}>${bezig==="batch"?"Bezig…":"Goedkeuren"}</button>
+      <button class="mini rood" onclick="batch('afgewezen')" ${n&&!bezig?"":"disabled"}>Afwijzen</button>
+    </div>`;
+  }
+
+  if(!zicht.length){
+    h += `<div class="leeg"><h3>${status==="gepland"?"De backlog is leeg":status==="concept"?"Niets te beoordelen":"Niets hier"}</h3><p>${legeTekst()}</p></div>`;
+  }else if(status === "gepland"){
+    zicht.forEach(d=>{ h += blHTML(d); });
+  }else{
+    zicht.forEach(d=>{ h += kaartHTML(d); });
+  }
+
+  h += logHTML();
+  $("main").innerHTML = h;
+}
+
+function legeTekst(){
+  if(status==="gepland") return "Klik op Backlog aanvullen om onderbouwde onderwerpen te laten voorstellen, of laat de autopilot dat zelf doen.";
+  if(status==="concept") return backlog().length
+    ? `Er staan ${backlog().length} onderwerpen klaar in de backlog. De autopilot werkt die uit, of je schrijft er zelf een uit.`
+    : "Vul eerst de backlog aan.";
+  return "Wat je goedkeurt, afwijst of publiceert komt hier terecht.";
+}
+function cronTekst(){
+  if(!cronInfo) return "";
+  if(cronInfo.fout) return "logboek niet beschikbaar";
+  const r = cronInfo.laatsteRun;
+  if(!r) return "nog niet gedraaid";
+  return `laatste run ${r.start?fmtTijd(new Date(r.start).getTime()):""} · ${r.geschreven||0} geschreven`;
+}
+
+function blHTML(d){
+  const a = d.brief && d.brief.anker;
+  const pog = d.pogingen || 0;
+  return `<div class="bl"><div class="bl-b">
+    <div class="bl-t">
+      <span class="badge">${esc(TYPE_LABEL[d.type]||d.type)}</span>
+      ${a?`<span class="anker">anker: ${esc(a.kind)}${a.url?` · <a href="${escAttr(a.url)}" target="_blank" rel="noopener">${esc(a.bron||domein(a.url)||"bron")}</a>`:""}</span>`:""}
+      ${pog?`<span class="pog">${pog} mislukte poging${pog>1?"en":""}</span>`:""}
+      ${d.geplandDoor==="autopilot"?`<span class="anker">door autopilot</span>`:""}
+    </div>
+    <div class="bl-titel">${esc(d.titel||"(zonder titel)")}</div>
+    ${d.brief&&d.brief.invalshoek?`<div class="bl-sub">${esc(d.brief.invalshoek)}</div>`:""}
+    ${d.laatsteFout?`<div class="bl-fout">${esc(d.laatsteFout)}</div>`:""}
+  </div><div class="bl-a">
+    <button class="mini" onclick="schrijfNu('${d.id}')" ${bezig?"disabled":""}>Schrijf nu</button>
+    <button class="mini rood" onclick="verwijder('${d.id}')">Verwijderen</button>
+  </div></div>`;
+}
+
+function kaartHTML(d){
+  const uit = openId === d.id, vol = !d._slim, gekozen = selectie.has(d.id);
+  const a = d.brief && d.brief.anker, c = d.controle;
+  let h = `<div class="kaart ${uit?"open":""} ${gekozen?"pick":""}">
+    <div class="k-t">
+      ${d.status==="concept"?`<input type="checkbox" ${gekozen?"checked":""} onchange="kies('${d.id}')">`:""}
+      <span class="badge">${esc(TYPE_LABEL[d.type]||d.type)}</span>
+      <span class="badge ${esc(d.status)}">${esc(STATUS_LABEL[d.status]||d.status)}</span>
+      ${a?`<span class="anker">anker: ${esc(a.kind)}${a.url?` · <a href="${escAttr(a.url)}" target="_blank" rel="noopener">${esc(a.bron||domein(a.url)||"bron")}</a>`:""}</span>`:""}
+      ${d.geschrevenDoor==="autopilot"?`<span class="anker">door autopilot</span>`:""}
+      ${d.aangepastDoorKlant?`<span class="anker">aangepast door de klant</span>`:""}
+      <span class="rechts">${d.createdAt?fmtDatum(d.createdAt):""}</span>
+    </div>
+    <h3>${esc(d.titel||"(zonder titel)")}</h3>`;
+  if(vol && d.directAntwoord) h += `<div class="antw"><span>Direct antwoord — dit is wat Google en AI-assistenten overnemen</span>${esc(d.directAntwoord)}</div>`;
+  if(vol){
+    h += `<div class="k-m"><span>${c?c.woorden:"?"} woorden</span><span>${(d.faq||[]).length} FAQ-vragen</span><span>${(d.bronnen||[]).length} bronnen</span><span>/${esc(d.slug||"")}</span></div>`;
+    if(c){
+      const p = c.aandachtspunten||[];
+      h += `<div class="checks ${p.length?"":"ok"}"><b>${p.length?"Aandachtspunten":"Zelfcontrole schoon"}</b>${p.length?`<ul>${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"Lengte, direct antwoord, bronnen, meta en formulering zijn in orde."}</div>`;
+    }
+  }
+  h += `<div class="k-a"><button class="mini" onclick="klap('${d.id}')">${uit?"Inklappen":"Openen en beoordelen"}</button>`;
+  if(d.status==="concept"){
+    h += `<button class="mini groen" onclick="zetStatus('${d.id}','goedgekeurd')">Goedkeuren</button><button class="mini rood" onclick="zetStatus('${d.id}','afgewezen')">Afwijzen</button>`;
+  }else if(d.status==="goedgekeurd"){
+    h += `<button class="mini" onclick="kopieer('${d.id}')">Kopieer voor publicatie</button><button class="mini" onclick="zetStatus('${d.id}','gepubliceerd')">Markeer als gepubliceerd</button><button class="mini rood" onclick="zetStatus('${d.id}','concept')">Terug</button>`;
+  }else{
+    h += `<button class="mini" onclick="zetStatus('${d.id}','concept')">Terug naar te beoordelen</button>`;
+  }
+  h += `<button class="mini rood" onclick="verwijder('${d.id}')">Verwijderen</button></div>`;
+  if(uit) h += vol ? edHTML(d) : `<div class="laden"><span class="spin"></span>Concept laden…</div>`;
+  return h + `</div>`;
+}
+
+function edHTML(d){
+  const mt=(d.metaTitle||"").length, md=(d.metaDescription||"").length;
+  const faq=(d.faq||[]).map(f=>`${f.vraag} | ${f.antwoord}`).join("\n");
+  return `<div class="ed">
+    <div class="veld"><label>Titel</label><input id="e-titel" value="${escAttr(d.titel||"")}"></div>
+    <div class="veld"><label>Slug</label><input id="e-slug" value="${escAttr(d.slug||"")}"></div>
+    <div class="veld"><label>Metatitel <span class="cnt ${mt>60?"over":""}">${mt}/60</span></label><input id="e-mt" value="${escAttr(d.metaTitle||"")}"></div>
+    <div class="veld"><label>Metabeschrijving <span class="cnt ${md>155?"over":""}">${md}/155</span></label><input id="e-md" value="${escAttr(d.metaDescription||"")}"></div>
+    <div class="veld"><label>Direct antwoord — 40 tot 60 woorden</label><textarea id="e-da" rows="3">${esc(d.directAntwoord||"")}</textarea></div>
+    <div class="sub">Dit blok hoort bovenaan de pagina, direct onder de titel. Het is wat Google en de taalmodellen als antwoord overnemen.</div>
+    <div class="veld"><label>Body (markdown)</label><textarea id="e-body" rows="18">${esc(d.body||"")}</textarea></div>
+    <div class="veld"><label>FAQ — één per regel, als "vraag | antwoord"</label><textarea id="e-faq" rows="5">${esc(faq)}</textarea></div>
+    ${(d.interneLinks||[]).length?`<div class="veld"><label>Voorgestelde interne links</label><div class="lijst">${d.interneLinks.map(l=>`<span>${esc(l.anker)} → ${esc(l.doel)}</span>`).join("")}</div></div>`:""}
+    ${(d.social&&(d.social.instagram||d.social.linkedin))?`<div class="veld"><label>Social</label><div class="lijst">${(d.social.instagram?`<span><b>Instagram:</b> ${esc(d.social.instagram)}</span>`:"")+(d.social.linkedin?`<span><b>LinkedIn:</b> ${esc(d.social.linkedin)}</span>`:"")}</div></div>`:""}
+    ${(d.bronnen||[]).length?`<div class="veld"><label>Bronnen</label><div class="lijst">${d.bronnen.map(b=>b.url?`<span>${favicon(b.url)} <a href="${escAttr(b.url)}" target="_blank" rel="noopener">${esc(b.titel||b.url)}</a></span>`:`<span>${esc(b.titel)}</span>`).join("")}</div></div>`:""}
+    ${d.jsonld?`<div class="veld"><label>JSON-LD — in Webflow bij de pagina-instellingen onder custom code</label><div class="jsonld">${esc(JSON.stringify(d.jsonld,null,2))}</div></div>`:""}
+    <div class="k-a"><button class="btn" onclick="bewaarConcept('${d.id}')">Wijzigingen opslaan</button><button class="mini" onclick="kopieer('${d.id}')">Kopieer alles</button></div>
+  </div>`;
+}
+
+function logHTML(){
+  if(!cronInfo || cronInfo.fout) return "";
+  const log = cronInfo.log || [];
+  if(!log.length && !cronInfo.laatsteRun) return "";
+  let h = `<div class="kop-l">Logboek autopilot <button class="mini" onclick="logOpen=!logOpen;render()">${logOpen?"Inklappen":"Bekijken"}</button></div>`;
+  if(!logOpen) return h;
+  h += `<div class="bar" style="display:block">`;
+  if(cronInfo.instellingen && !cronInfo.instellingen.cronSecretGezet){
+    h += `<div class="bl-fout" style="margin-bottom:10px">CRON_SECRET is niet gezet. Zonder die waarde kan de geplande cron de route niet aanroepen en draait de autopilot niet vanzelf.</div>`;
+  }
+  log.slice(0,25).forEach(r=>{
+    const t = r.start ? new Date(r.start).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+    h += `<div class="log"><span class="t">${esc(t)}</span>
+      <span class="n ${r.geschreven?"ja":""}">${r.geschreven||0} geschreven</span>
+      <span class="n">${r.gepland||0} gepland</span>
+      <span class="n">${r.kosten?euro(r.kosten.geschatBedrag):"—"}</span>
+      <span class="b">${esc(r.bron||"")}</span>
+      <div class="r">${(r.regels||[]).map(esc).join(" · ")}${r.fout?` <b>${esc(r.fout)}</b>`:""}</div></div>`;
+  });
+  return h + `</div>`;
+}
+
+/* ---------------------------------------------------- ACTIES --- */
+function zetFilter(st){ status = st; openId = null; selectie = new Set(); render(); }
+function kies(id){ selectie.has(id) ? selectie.delete(id) : selectie.add(id); render(); }
+function kiesAlles(aan){
+  const zicht = (drafts||[]).filter(d=>d.status===status);
+  selectie = aan ? new Set(zicht.map(d=>d.id)) : new Set();
+  render();
+}
+
+async function klap(id){
+  if(openId === id){ openId = null; return render(); }
+  openId = id; render();
+  const d = (drafts||[]).find(x=>x.id===id);
+  if(d && d._slim){
+    try{
+      const r = await api(`/api/drafts?id=${encodeURIComponent(id)}`, { method:"GET" });
+      const i = drafts.findIndex(x=>x.id===id);
+      if(i>=0) drafts[i] = r.draft;
+    }catch(err){ melding = "Concept laden lukte niet: " + err.message; }
+    render();
+  }
+}
+
+async function zetAutopilot(aan){
+  try{
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ instellingen:{ autopilot:!!aan } }) });
+    instellingen = r.instellingen; melding = "";
+  }catch(err){ melding = "Instelling opslaan lukte niet: " + err.message; }
+  render();
+}
+async function zetInstelling(veld, waarde){
+  try{
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ instellingen:{ [veld]: parseInt(waarde,10) } }) });
+    instellingen = r.instellingen; melding = "";
+  }catch(err){ melding = "Instelling opslaan lukte niet: " + err.message; }
+  render();
+}
+
+function merkPayload(){
+  return { name:merk.name, sector:merk.sector, site:merk.site,
+    competitors:merk.competitors||[], keywords:merk.keywords||[],
+    expertise:merk.expertise||"", tone:merk.tone||"", doelgroep:merk.doelgroep||"" };
+}
+
+async function vulBacklog(){
+  if(bezig) return;
+  const hoeveel = Math.max(3, Math.min(10, instellingen.planVoorraad - backlog().length));
+  bezig = "plan"; melding = ""; render();
+  try{
+    const d = await api("/api/content", { method:"POST", body: JSON.stringify({
+      mode:"plan", client: merkPayload(), aantal: hoeveel, types: instellingen.types,
+      bestaandeTitels: (drafts||[]).map(x=>x.titel).filter(Boolean)
+    })});
+    noteUsage(d.kosten);
+    await laadDrafts();
+    status = "gepland";
+  }catch(err){ melding = "Backlog aanvullen lukte niet: " + err.message; }
+  bezig = ""; render();
+}
+
+async function schrijfNu(id){
+  if(bezig) return;
+  bezig = "schrijf"; melding = ""; render();
+  try{
+    const d = await api("/api/content", { method:"POST", body: JSON.stringify({
+      mode:"draft", planId:id, client: merkPayload()
+    })});
+    noteUsage(d.kosten);
+    await laadDrafts();
+    status = "concept";
+  }catch(err){
+    melding = err.message;
+    try{ await laadDrafts(); }catch(e){}
+  }
+  bezig = ""; render();
+}
+
+async function draaiNu(){
+  if(bezig) return;
+  bezig = "cron"; melding = ""; render();
+  try{
+    const d = await api("/api/cron?run=1", { method:"GET" });
+    await laadCron();
+    await laadDrafts();
+    if(d && d.geschreven === 0) melding = "De run schreef niets. Reden: " + ((d.regels||[]).join(" · ") || "onbekend");
+  }catch(err){ melding = "Handmatig draaien lukte niet: " + err.message; }
+  bezig = ""; logOpen = true; render();
+}
+
+async function zetStatus(id, st){
+  try{
+    const r = await api("/api/drafts", { method:"PATCH", body: JSON.stringify({ id, status: st }) });
+    const i = drafts.findIndex(x=>x.id===id);
+    if(i>=0) drafts[i] = { ...drafts[i], ...r.draft };
+    if(st !== "concept" && openId === id) openId = null;
+    selectie.delete(id); melding = "";
+  }catch(err){ melding = "Status bijwerken lukte niet: " + err.message; }
+  render();
+}
+
+async function batch(st){
+  const ids = [...selectie];
+  if(!ids.length || bezig) return;
+  bezig = "batch"; render();
+  let mis = 0;
+  for(const id of ids){
+    try{
+      const r = await api("/api/drafts", { method:"PATCH", body: JSON.stringify({ id, status: st }) });
+      const i = drafts.findIndex(x=>x.id===id);
+      if(i>=0) drafts[i] = { ...drafts[i], ...r.draft };
+    }catch(err){ mis++; }
+  }
+  selectie = new Set(); bezig = "";
+  melding = mis ? `${mis} van de ${ids.length} niet bijgewerkt.` : "";
+  render();
+}
+
+async function bewaarConcept(id){
+  const d = (drafts||[]).find(x=>x.id===id);
+  if(!d) return;
+  /* Eerst uitlezen, dan pas render(): anders bouwt render() het formulier
+     opnieuw op uit de oude gegevens en verlies je wat er net is getypt. */
+  const v = i => { const el = $(i); return el ? el.value : ""; };
+  const invoer = {
+    titel: v("e-titel").trim(), slug: v("e-slug").trim(),
+    metaTitle: v("e-mt").trim(), metaDescription: v("e-md").trim(),
+    directAntwoord: v("e-da").trim(), body: v("e-body"),
+    faq: v("e-faq").split("\n").map(r=>{
+      const i = r.indexOf("|");
+      if(i === -1) return null;
+      return { vraag:r.slice(0,i).trim(), antwoord:r.slice(i+1).trim() };
+    }).filter(f=>f && f.vraag && f.antwoord)
+  };
+  try{
+    const r = await api("/api/drafts", { method:"PATCH", body: JSON.stringify({ id, data:{ ...d, ...invoer, handmatigAangepast:true, aangepastOp:new Date().toISOString() } }) });
+    const i = drafts.findIndex(x=>x.id===id);
+    if(i>=0) drafts[i] = r.draft;
+    melding = "";
+  }catch(err){ melding = "Opslaan lukte niet: " + err.message; }
+  render();
+}
+
+async function verwijder(id){
+  if(!confirm("Dit item definitief verwijderen?")) return;
+  try{
+    await api(`/api/drafts?id=${encodeURIComponent(id)}`, { method:"DELETE" });
+    drafts = drafts.filter(x=>x.id!==id);
+    selectie.delete(id);
+    if(openId === id) openId = null;
+  }catch(err){ melding = "Verwijderen lukte niet: " + err.message; }
+  render();
+}
+
+async function kopieer(id){
+  let d = (drafts||[]).find(x=>x.id===id);
+  if(d && d._slim){
+    try{
+      const r = await api(`/api/drafts?id=${encodeURIComponent(id)}`, { method:"GET" });
+      const i = drafts.findIndex(x=>x.id===id); if(i>=0) drafts[i] = r.draft; d = r.draft;
+    }catch(err){ melding = err.message; return render(); }
+  }
+  if(!d) return;
+  const blok = [
+    `TITEL\n${d.titel||""}`, `SLUG\n${d.slug||""}`,
+    `METATITEL\n${d.metaTitle||""}`, `METABESCHRIJVING\n${d.metaDescription||""}`,
+    `DIRECT ANTWOORD (bovenaan de pagina plaatsen)\n${d.directAntwoord||""}`,
+    `BODY\n${d.body||""}`,
+    (d.faq||[]).length ? "FAQ\n" + d.faq.map(f=>`V: ${f.vraag}\nA: ${f.antwoord}`).join("\n\n") : "",
+    (d.bronnen||[]).length ? "BRONNEN\n" + d.bronnen.map(b=>`- ${b.titel||""} ${b.url||""}`.trim()).join("\n") : "",
+    d.jsonld ? `JSON-LD\n<script type="application/ld+json">\n${JSON.stringify(d.jsonld,null,2)}\n<\/script>` : ""
+  ].filter(Boolean).join("\n\n———\n\n");
+  try{
+    await navigator.clipboard.writeText(blok);
+    document.querySelectorAll(`[onclick*="kopieer('${id}')"]`).forEach(b=>{
+      const t = b.textContent; b.textContent = "Gekopieerd"; setTimeout(()=>{ b.textContent = t; }, 1600);
+    });
+    melding = "";
+  }catch(err){
+    melding = "Kopieren naar het klembord lukte niet. Open het concept en selecteer de tekst handmatig.";
+    render();
+  }
+}
+
+/* ---------------------------------------------------- MERKPROFIEL --- */
+function openModal(){
+  $("p-name").value = merk.name||""; $("p-sector").value = merk.sector||"";
+  $("p-site").value = merk.site||""; $("p-comp").value = (merk.competitors||[]).join(", ");
+  $("p-kw").value = (merk.keywords||[]).join(", "); $("p-exp").value = merk.expertise||"";
+  $("p-tone").value = merk.tone||""; $("p-doel").value = merk.doelgroep||"";
+  $("ov").classList.add("open");
+}
+function sluitModal(){ $("ov").classList.remove("open"); }
+$("ov").onclick = e => { if(e.target === $("ov")) sluitModal(); };
+
+async function bewaarProfiel(){
+  const lijst = s => s.split(",").map(x=>x.trim()).filter(Boolean);
+  const nieuw = {
+    name: $("p-name").value.trim(), sector: $("p-sector").value.trim(), site: $("p-site").value.trim(),
+    competitors: lijst($("p-comp").value).slice(0,4), keywords: lijst($("p-kw").value).slice(0,8),
+    expertise: $("p-exp").value.trim(), tone: $("p-tone").value.trim(), doelgroep: $("p-doel").value.trim()
+  };
+  try{
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ merk: nieuw }) });
+    merk = r.merk; melding = ""; sluitModal();
+  }catch(err){ melding = "Profiel opslaan lukte niet: " + err.message; }
+  render();
+}
+
+/* ============================================================
+   ZICHTBAARHEID
+   ============================================================ */
+function renderMeting(){
+  const s = instellingen;
+  if(metingIndex >= metingen.length) metingIndex = 0;
+  const m = metingen[metingIndex] || null;
+
+  let h = "";
+  if(melding) h += `<div class="fout">${esc(melding)}</div>`;
+
+  h += `<div class="bar">
+    <div><label>Vaste vragenset</label><div class="meter"><b>${s.vragen.length}</b><span>vragen</span></div></div>
+    <div><label>Metingen gedaan</label><div class="meter"><b>${metingen.length}</b><span>${metingen.length===1?"meting":"metingen"}</span></div></div>
+    ${m?`<div><label>Laatste score</label><div class="meter"><b>${m.score}</b><span>van 100</span></div></div>`:""}
+    <div class="grow"></div>
+    <div>${s.vragen.length
+      ? `<button class="btn" onclick="doeMeting()" ${bezig?"disabled":""}>${bezig==="meet"?"Meten…":"Meting uitvoeren"}</button>`
+      : `<button class="btn" onclick="maakVragen()" ${bezig?"disabled":""}>${bezig==="vragen"?"Bezig…":"Vragenset opstellen"}</button>`}</div>
+  </div>`;
+
+  if(!s.vragen.length){
+    h += `<div class="leeg"><h3>Nog geen vragenset</h3>
+      <p>Een meting begint met een vaste set vragen die kopers echt stellen, zonder de merknaam erin. Die stellen we één keer op en gebruiken we daarna elke maand opnieuw — wisselende vragen maken de meting waardeloos.</p></div>`;
+    $("main").innerHTML = h; return;
+  }
+
+  h += `<div class="kop-l">De vragen</div><div class="bar" style="display:block">`;
+  s.vragen.forEach(v=>{ h += `<div class="vrij"><span class="vfase">${esc(v.fase)}</span><span>${esc(v.vraag)}</span></div>`; });
+  h += `<div style="margin-top:12px"><button class="mini rood" onclick="wisVragen()">Vragenset vervangen</button>
+    <span class="hint" style="display:inline;margin-left:10px">Vervangen betekent dat eerdere metingen niet meer vergelijkbaar zijn.</span></div></div>`;
+
+  if(!metingen.length){
+    h += `<div class="leeg" style="padding:40px"><p>Nog geen meting uitgevoerd. Voer de eerste uit om de baseline vast te leggen.</p></div>`;
+    $("main").innerHTML = h; return;
+  }
+
+  if(metingen.length > 1) h += grafiekHTML();
+
+  h += `<div class="kop-l">Metingen</div><div class="fils">` + metingen.map((mm,i)=>
+    `<button class="fil ${i===metingIndex?"active":""}" onclick="metingIndex=${i};render()">${fmtDatum(mm.datum)} · ${mm.score}</button>`
+  ).join("") + `</div>`;
+
+  const vorige = metingen[metingIndex+1] || null;
+  const delta = vorige ? m.score - vorige.score : null;
+  h += `<div class="m-kop">
+    <div class="m-score"><div class="n">${m.score}</div><div class="l">van 100 · zichtbaarheidsscore</div>
+      <div class="d">${delta===null ? "eerste meting — dit is de baseline" : delta===0 ? "gelijk aan de vorige meting" : (delta>0?`+${delta}`:`${delta}`)+" ten opzichte van de vorige"}</div></div>
+    <div class="m-tiles">
+      <div class="m-tile"><div class="n">${m.keerGenoemd}/${m.vragenGelukt}</div><div class="l">vragen waarin het merk genoemd werd</div></div>
+      <div class="m-tile"><div class="n">${m.eigenDomeinAlsBron}</div><div class="l">keer dat het eigen domein als bron werd gebruikt</div></div>
+      <div class="m-tile"><div class="n">${Object.values(m.concurrenten||{}).reduce((a,b)=>a+b,0)}</div><div class="l">vermeldingen van concurrenten samen</div></div>
+    </div></div>`;
+
+  const conc = Object.entries(m.concurrenten||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+  if(conc.length){
+    h += `<div class="kop-l">Concurrenten in dezelfde antwoorden</div><div class="bar" style="display:block">`;
+    conc.forEach(([n,c])=>{ h += `<div class="src"><span>${esc(n)}</span><span class="c">${c}×</span></div>`; });
+    h += `</div>`;
+  }
+
+  if((m.topBronnen||[]).length){
+    h += `<div class="kop-l">Waar het model zich op baseerde</div><div class="bar" style="display:block">`;
+    m.topBronnen.forEach(b=>{
+      h += `<div class="src ${b.eigen?"eigen":""}">${favicon("https://"+b.domein)}<span>${esc(b.domein)}${b.eigen?" · eigen domein":""}</span><span class="c">${b.aantal}×</span></div>`;
+    });
+    h += `</div><div class="hint">Dit is de bruikbaarste lijst van de hele meting: de pagina's waarop het model zijn antwoord baseert. Sta je daar niet tussen, dan weet je precies waar je aanwezig moet worden — met eigen content, of met een vermelding op zo'n domein.</div>`;
+  }
+
+  h += `<div class="kop-l">Per vraag</div>`;
+  (m.resultaten||[]).forEach(r=>{
+    const cls = r.mislukt ? "fout" : (r.genoemd ? "ja" : "nee");
+    h += `<div class="m-q"><div class="rij"><span class="dot ${cls}"></span><div style="flex:1">
+      <div class="fase">${esc(r.fase||"")}${r.genoemd?" · genoemd":(r.mislukt?" · mislukt":" · niet genoemd")}</div>
+      ${esc(r.vraag)}
+      ${r.fragment?`<div class="frag">${esc(r.fragment)}</div>`:""}
+      ${r.mislukt?`<div class="conc">Fout: ${esc(r.fout||"")}</div>`:""}
+      ${(r.concurrentenGenoemd||[]).length?`<div class="conc">Wel genoemd: ${r.concurrentenGenoemd.map(esc).join(", ")}</div>`:""}
+    </div></div></div>`;
+  });
+
+  h += `<div class="hint" style="margin-top:20px">Methode: ${esc(m.methode||"")} Model: ${esc(m.model||"")}. Dit meet hoe Claude met websearch antwoordt — niet letterlijk ChatGPT of Perplexity, die hebben eigen modellen en zoekindexen. Wat het wel is: een herhaalbare meting die dezelfde kant op beweegt. Voer hem elke maand uit met dezelfde vragen.</div>`;
+  $("main").innerHTML = h;
+}
+
+/* Staafdiagram van de score per meting, oud naar nieuw. Bewust simpel: de
+   waarde staat erbij, dus de vorm hoeft niets te bewijzen. */
+function grafiekHTML(){
+  const reeks = metingen.slice().reverse();
+  const n = reeks.length;
+  /* Vaste hoogte en een breedte die met het aantal metingen meebeweegt, zodat
+     de grafiek bij twee metingen niet minuscuul is en bij twintig niet
+     onleesbaar smal. Wel expliciete width en height op de svg: met alleen
+     width="100%" en een smalle viewBox schaalt hij zichzelf beeldvullend op. */
+  const DOEL = 660, L = 36, H = 150;
+  const G = n > 12 ? 6 : 14;
+  const B = Math.max(16, Math.min(84, Math.round((DOEL - L) / n) - G));
+  const breedte = L + n * (B + G);
+  const hoogte = H + 48;
+  const max = 100;
+
+  let assen = "";
+  [0, 50, 100].forEach(w=>{
+    const y = 14 + H - Math.round((w/max)*H);
+    assen += `<line x1="${L-6}" y1="${y}" x2="${breedte-4}" y2="${y}" stroke="rgba(20,26,20,.10)" stroke-width="1"></line>`;
+    assen += `<text x="${L-11}" y="${y+4}" text-anchor="end" font-size="10" fill="rgba(20,26,20,.42)">${w}</text>`;
+  });
+
+  let staven = "";
+  reeks.forEach((m,i)=>{
+    const hg = Math.max(2, Math.round((m.score / max) * H));
+    const x = L + i * (B + G);
+    const y = 14 + (H - hg);
+    const label = fmtDatum(m.datum).replace(/ \d{4}$/,"");
+    staven += `<rect x="${x}" y="${y}" width="${B}" height="${hg}" rx="4" fill="#274A58"></rect>`;
+    if(B >= 26) staven += `<text x="${x + B/2}" y="${y - 6}" text-anchor="middle" font-size="11.5" font-weight="500" fill="#141A14">${m.score}</text>`;
+    if(B >= 30 || i % 2 === 0) staven += `<text x="${x + B/2}" y="${14 + H + 17}" text-anchor="middle" font-size="10" fill="rgba(20,26,20,.5)">${esc(label)}</text>`;
+  });
+
+  const beschrijving = reeks.map(m=>`${fmtDatum(m.datum)}: ${m.score}`).join(", ");
+  return `<div class="graf"><div class="kop">Zichtbaarheidsscore per meting</div>
+    <svg width="${breedte}" height="${hoogte}" viewBox="0 0 ${breedte} ${hoogte}" role="img" aria-label="Zichtbaarheidsscore per meting. ${esc(beschrijving)}">
+      ${assen}${staven}
+    </svg></div>`;
+}
+
+async function maakVragen(){
+  if(bezig) return;
+  bezig = "vragen"; melding = ""; render();
+  try{
+    const d = await api("/api/measure", { method:"POST", body: JSON.stringify({ mode:"vragen", client: merkPayload(), aantal: 8 }) });
+    noteUsage(d.kosten);
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ instellingen:{ vragen: d.vragen || [] } }) });
+    instellingen = r.instellingen;
+  }catch(err){ melding = "Vragen opstellen lukte niet: " + err.message; }
+  bezig = ""; render();
+}
+
+async function wisVragen(){
+  if(!confirm("Vragenset vervangen? Eerdere metingen zijn daarna niet meer vergelijkbaar met nieuwe.")) return;
+  try{
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ instellingen:{ vragen: [] } }) });
+    instellingen = r.instellingen;
+  }catch(err){ melding = err.message; }
+  render();
+}
+
+async function doeMeting(){
+  if(bezig) return;
+  bezig = "meet"; melding = ""; render();
+  try{
+    const d = await api("/api/measure", { method:"POST", body: JSON.stringify({ mode:"meet", client: merkPayload(), vragen: instellingen.vragen }) });
+    noteUsage(d.kosten);
+    const r = await api("/api/brand", { method:"PATCH", body: JSON.stringify({ meting: d.meting }) });
+    metingen = r.metingen || []; metingIndex = 0;
+  }catch(err){ melding = "De meting is niet gelukt: " + err.message; }
+  bezig = ""; render();
+}
+
+/* ---------------------------------------------------- START --- */
+(async function(){
+  try{ eigenUsage = JSON.parse(localStorage.getItem(USAGE_STORE) || "{}"); }catch(e){ eigenUsage = {}; }
+  await laadConfig();
+  document.title = MERK.naam;
+  render();
+  try{
+    await laadBrand();
+  }catch(err){
+    $("main").innerHTML = `<div class="fout">Kon het merkprofiel niet ophalen: ${esc(err.message)}</div>
+      <div class="leeg"><p>Controleer of <code>ENKELE_KLANT</code> in deze omgeving het juiste klant-id bevat en of de toegangscode klopt.</p></div>`;
+    return;
+  }
+  render();
+  await Promise.all([ laadDrafts().catch(()=>{ drafts = []; }), laadCron() ]);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Content ter goedkeuring</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&display=swap">
+<style>
+/* ============================================================
+   GOEDKEURINGSPAGINA — voor de klant
+   Bewust smal: alleen concepten lezen, bijschaven en goedkeuren.
+   Geen radar, geen kosten, geen instellingen, geen backlog.
+   Huisstijl van Ubica; pas MERK hieronder aan voor een andere klant.
+   ============================================================ */
+:root{
+  --ink:#141A14;
+  --cream:#F4F6F3;
+  --white:#fff;
+  --teal:#274A58;
+  --teal-dark:#1D3945;
+  --gold:#B99055;
+  --line:rgba(20,26,20,.13);
+  --line-strong:rgba(20,26,20,.22);
+  --muted:rgba(20,26,20,.52);
+  --green:#2f9e5f;
+  --shadow:0 1px 2px rgba(30,28,24,.04), 0 8px 24px rgba(30,28,24,.05);
+  --ff:"Clashgrotesk","Clash Grotesk",-apple-system,"Segoe UI",Arial,sans-serif;
+  --ff-display:"ivymode","Prata",Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font-family:var(--ff);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,textarea{font-family:inherit;font-size:15px}
+a{color:inherit}
+
+.wrap{max-width:920px;margin:0 auto;padding:44px 24px 90px}
+header.top{margin-bottom:34px}
+header.top h1{font-family:var(--ff-display);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.1;margin-bottom:10px}
+header.top p{color:var(--muted);font-size:16px;max-width:620px}
+.klantnaam{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:1px solid var(--line);background:var(--white);border-radius:80px;padding:9px 18px;font-size:14px;color:var(--muted);transition:all .16s ease}
+.tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab b{font-weight:600}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:11px 16px;margin:14px 0 18px;font-size:14px;color:var(--muted)}
+.bar.on{border-color:var(--ink)}
+.bar .grow{flex:1}
+.bar label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.bar input[type=checkbox]{width:17px;height:17px;accent-color:var(--ink)}
+
+.kaart{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-bottom:14px;box-shadow:var(--shadow)}
+.kaart.open{box-shadow:0 2px 6px rgba(30,28,24,.06), 0 18px 44px rgba(30,28,24,.10)}
+.kaart.picked{box-shadow:0 0 0 2px var(--ink), var(--shadow)}
+.k-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.k-pick{width:17px;height:17px;accent-color:var(--ink)}
+.badge{font-size:11px;letter-spacing:.07em;text-transform:uppercase;background:var(--cream);border-radius:80px;padding:4px 11px;color:var(--muted)}
+.badge.st-concept{background:#fff4e5;color:#9a5b00}
+.badge.st-goedgekeurd{background:#e8f6ee;color:#1f7a45}
+.badge.st-afgewezen{background:#f1efec;color:var(--muted)}
+.k-anker{font-size:11.5px;color:var(--muted)}
+.k-anker a{text-decoration:underline;text-underline-offset:2px}
+.k-datum{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.kaart h2{font-family:var(--ff);font-size:19px;font-weight:600;line-height:1.35;margin-bottom:12px}
+
+.antwoord{background:var(--cream);border-left:3px solid var(--green);border-radius:12px;padding:15px 17px;margin:12px 0 14px}
+.antwoord span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.antwoord p{font-size:15.5px}
+
+.k-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.k-let{margin-top:12px;background:#fff8f7;border-radius:12px;padding:12px 15px;font-size:13px;color:#8a3128}
+.k-let b{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;color:#b3453a}
+.k-let ul{margin:0;padding-left:17px}
+
+.k-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.knop{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;letter-spacing:.03em;padding:11px 20px;border-radius:80px;transition:all .16s ease}
+.knop.primair{background:var(--teal);color:#fff}
+.knop.primair:hover{background:var(--teal-dark)}
+.knop.groen{background:var(--green);color:#fff}
+.knop.groen:hover{filter:brightness(.93)}
+.knop.stil{box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink)}
+.knop.stil:hover{background:rgba(20,26,20,.05)}
+.knop.rood{box-shadow:inset 0 0 0 1px rgba(200,60,44,.4);color:#a63a2c}
+.knop.rood:hover{background:rgba(200,60,44,.06)}
+.knop[disabled]{opacity:.45;cursor:default}
+
+.lees{margin-top:20px;border-top:1px solid var(--line);padding-top:20px}
+.lees h3{font-family:var(--ff);font-size:16.5px;font-weight:600;margin:22px 0 8px}
+.lees h4{font-family:var(--ff);font-size:15px;font-weight:600;margin:18px 0 6px}
+.lees p{margin-bottom:12px}
+.lees ul,.lees ol{margin:0 0 12px 20px}
+.lees li{margin-bottom:4px}
+.lees strong{font-weight:600}
+.lees a{text-decoration:underline;text-underline-offset:2px}
+
+.veld{margin-bottom:14px}
+.veld label{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.veld input,.veld textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fcfbf9;color:var(--ink);outline:none;resize:vertical;line-height:1.6}
+.veld input:focus,.veld textarea:focus{border-color:var(--teal);background:#fff}
+.veld .cnt{float:right;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.veld .cnt.over{color:#a63a2c}
+.bron{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}
+.bron a{text-decoration:underline;text-underline-offset:2px}
+.schakel{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+
+.leeg{text-align:center;padding:70px 20px;color:var(--muted)}
+.leeg h3{font-family:var(--ff-display);font-weight:400;font-size:26px;color:var(--ink);margin-bottom:10px}
+.fout{background:#fdeeec;border-radius:12px;padding:14px 17px;color:#a63a2c;font-size:14.5px;margin-bottom:18px}
+.spin{width:16px;height:16px;border:2px solid var(--line-strong);border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.laden{text-align:center;padding:60px 20px;color:var(--muted)}
+
+.uitleg{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:26px;font-size:14.5px;color:rgba(20,26,20,.75)}
+.uitleg b{font-weight:600;color:var(--ink)}
+
+@media (max-width:640px){
+  .wrap{padding:28px 18px 70px}
+  .kaart{padding:20px 18px}
+  .k-datum{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="klantnaam" id="klantnaam">&nbsp;</div>
+    <h1>Content ter goedkeuring</h1>
+    <p>Hieronder staan de stukken die klaarstaan voor jullie website. Lees ze door, pas aan wat je wil, en zet ze op goedgekeurd. Wat je afwijst wordt niet gepubliceerd.</p>
+  </header>
+
+  <div class="uitleg">
+    <b>Waar je vooral naar kijkt:</b> het blok met het directe antwoord bovenaan elk stuk. Dat is wat Google en AI-assistenten als antwoord overnemen wanneer iemand deze vraag stelt. Klopt dat blok, dan klopt het belangrijkste. Elk stuk is onderbouwd met bronnen; die staan er onderaan bij.
+  </div>
+
+  <div id="app"><div class="laden"><span class="spin"></span>Laden…</div></div>
+</div>
+
+<script>
+/* ============================================================
+   MERKNAAM — pas dit aan per klantomgeving.
+   ============================================================ */
+const MERK = { klant: "" };
+
+/* De klantnaam komt uit /api/config (MERK_NAAM van deze omgeving) en zodra de
+   code is ingevoerd uit /api/review zelf. Zo staat er niets hardcoded en werkt
+   dit bestand ongewijzigd in elke klantomgeving. */
+async function laadMerk(){
+  try{
+    const r = await fetch("/api/config");
+    if(!r.ok) return;
+    const c = await r.json();
+    if(c.naam) MERK.klant = c.naam;
+  }catch(e){}
+}
+
+const KEY_STORE = "review:key";
+let staat = { status:"concept", aantallen:{}, concepten:[], klant:"" };
+let open = null;
+let selectie = new Set();
+let bezig = "";
+let fout = "";
+
+const $ = (id)=>document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escAttr = s => esc(s).replace(/javascript:/gi,"");
+
+function code(vraagOpnieuw){
+  let k = localStorage.getItem(KEY_STORE) || "";
+  if(!k || vraagOpnieuw){
+    k = (window.prompt("Toegangscode om de content te beoordelen:") || "").trim();
+    if(k) localStorage.setItem(KEY_STORE, k);
+  }
+  return k.trim();
+}
+
+async function api(path, opts){
+  let k = code(false);
+  if(!k) throw new Error("Geen toegangscode ingevoerd");
+  const doe = (kk)=>fetch(path, { ...opts, headers:{ "Content-Type":"application/json", "x-review-key":kk, ...(opts&&opts.headers||{}) } });
+  let r = await doe(k);
+  if(r.status === 401){
+    localStorage.removeItem(KEY_STORE);
+    k = code(true);
+    if(!k) throw new Error("Geen toegangscode ingevoerd");
+    r = await doe(k);
+  }
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error || ("Serverfout (" + r.status + ")"));
+  return d;
+}
+
+/* Kleine markdown-weergave. Eerst alles ontsmetten, daarna pas opmaak
+   toevoegen — nooit andersom, anders sluip je HTML uit een concept binnen. */
+function markdown(txt){
+  const veilig = esc(txt || "");
+  const regels = veilig.split(/\r?\n/);
+  let uit = "", inLijst = false, inNum = false;
+  const sluit = ()=>{ if(inLijst){ uit += "</ul>"; inLijst=false; } if(inNum){ uit += "</ol>"; inNum=false; } };
+  const inline = (s)=>s
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  regels.forEach(r=>{
+    const t = r.trim();
+    if(!t){ sluit(); return; }
+    let m;
+    if((m = t.match(/^###\s+(.*)$/))){ sluit(); uit += "<h4>" + inline(m[1]) + "</h4>"; return; }
+    if((m = t.match(/^##\s+(.*)$/))){ sluit(); uit += "<h3>" + inline(m[1]) + "</h3>"; return; }
+    if((m = t.match(/^#\s+(.*)$/))){ sluit(); uit += "<h3>" + inline(m[1]) + "</h3>"; return; }
+    if((m = t.match(/^[-*]\s+(.*)$/))){ if(inNum){uit+="</ol>";inNum=false;} if(!inLijst){ uit += "<ul>"; inLijst=true; } uit += "<li>" + inline(m[1]) + "</li>"; return; }
+    if((m = t.match(/^\d+\.\s+(.*)$/))){ if(inLijst){uit+="</ul>";inLijst=false;} if(!inNum){ uit += "<ol>"; inNum=true; } uit += "<li>" + inline(m[1]) + "</li>"; return; }
+    sluit();
+    uit += "<p>" + inline(t) + "</p>";
+  });
+  sluit();
+  return uit;
+}
+
+const LABELS = { concept:"Te beoordelen", goedgekeurd:"Goedgekeurd", afgewezen:"Afgewezen" };
+const TYPES = { kennisbank:"Kennisbank", dealer:"Verkooppunt", merk:"Merk", insight:"Inhaker" };
+
+function render(){
+  const el = $("app");
+  $("klantnaam").textContent = staat.klant || MERK.klant;
+
+  let h = "";
+  if(fout) h += `<div class="fout">${esc(fout)}</div>`;
+
+  h += `<div class="tabs">` + Object.keys(LABELS).map(st=>
+    `<button class="tab ${staat.status===st?'active':''}" onclick="ganaar('${st}')">${LABELS[st]}${
+      staat.aantallen[st] ? ` <b>${staat.aantallen[st]}</b>` : ""}</button>`
+  ).join("") + `</div>`;
+
+  if(staat.status === "concept" && staat.concepten.length){
+    const n = selectie.size;
+    const alles = n === staat.concepten.length && n > 0;
+    h += `<div class="bar ${n?'on':''}">
+      <label><input type="checkbox" ${alles?"checked":""} onchange="kiesAlles(${alles?"false":"true"})"> Alles selecteren</label>
+      <span>${n ? `${n} geselecteerd` : "of beoordeel ze één voor één"}</span>
+      <div class="grow"></div>
+      <button class="knop groen" onclick="batch('goedgekeurd')" ${n&&!bezig?"":"disabled"}>${bezig==="batch"?"Bezig…":"Geselecteerde goedkeuren"}</button>
+      <button class="knop rood" onclick="batch('afgewezen')" ${n&&!bezig?"":"disabled"}>Afwijzen</button>
+    </div>`;
+  }
+
+  if(!staat.concepten.length){
+    h += `<div class="leeg"><h3>${staat.status==="concept" ? "Niets te beoordelen" : "Nog niets hier"}</h3>
+      <p>${staat.status==="concept"
+        ? "Zodra er nieuwe stukken klaarstaan, verschijnen ze hier. Je hoeft niets te doen."
+        : "Wat je goedkeurt of afwijst komt in dit overzicht te staan."}</p></div>`;
+  }else{
+    staat.concepten.forEach(c=>{ h += kaart(c); });
+  }
+
+  el.innerHTML = h;
+}
+
+function kaart(c){
+  const uit = open === c.id;
+  const gekozen = selectie.has(c.id);
+  let h = `<div class="kaart ${uit?'open':''} ${gekozen?'picked':''}">
+    <div class="k-top">
+      ${c.status==="concept" ? `<input type="checkbox" class="k-pick" ${gekozen?"checked":""} onchange="kies('${c.id}')">` : ""}
+      <span class="badge">${esc(TYPES[c.type]||c.type)}</span>
+      <span class="badge st-${esc(c.status)}">${esc(LABELS[c.status]||c.status)}</span>
+      ${c.anker ? `<span class="k-anker">onderbouwd met ${esc(c.anker.kind)}${c.anker.url?` · <a href="${escAttr(c.anker.url)}" target="_blank" rel="noopener">${esc(c.anker.bron||"bron")}</a>`:""}</span>` : ""}
+      ${c.aangepastDoorKlant ? `<span class="k-anker">door jullie aangepast</span>` : ""}
+      <span class="k-datum">${c.createdAt ? new Date(c.createdAt).toLocaleDateString("nl-NL",{day:"numeric",month:"long"}) : ""}</span>
+    </div>
+    <h2>${esc(c.titel)}</h2>
+    <div class="antwoord"><span>Direct antwoord — dit is wat Google en AI-assistenten overnemen</span><p>${esc(c.directAntwoord)}</p></div>
+    <div class="k-meta">
+      <span>${c.woorden||"?"} woorden</span>
+      <span>${(c.faq||[]).length} vragen in de FAQ</span>
+      <span>${(c.bronnen||[]).length} bronnen</span>
+    </div>`;
+
+  if((c.aandachtspunten||[]).length){
+    h += `<div class="k-let"><b>Waar je even naar mag kijken</b><ul>${
+      c.aandachtspunten.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`;
+  }
+
+  h += `<div class="k-acts">
+    <button class="knop stil" onclick="klap('${c.id}')">${uit?"Inklappen":"Volledig lezen"}</button>`;
+  if(c.status === "concept"){
+    h += `<button class="knop groen" onclick="zet('${c.id}','goedgekeurd')" ${bezig?"disabled":""}>Goedkeuren</button>
+          <button class="knop rood" onclick="zet('${c.id}','afgewezen')" ${bezig?"disabled":""}>Afwijzen</button>`;
+  }else{
+    h += `<button class="knop stil" onclick="zet('${c.id}','concept')" ${bezig?"disabled":""}>Terug naar te beoordelen</button>`;
+  }
+  h += `</div>`;
+
+  if(uit){
+    h += `<div class="lees" id="lees-${c.id}">${markdown(c.body)}`;
+    if((c.faq||[]).length){
+      h += `<h3>Veelgestelde vragen</h3>` + c.faq.map(f=>
+        `<p><strong>${esc(f.vraag)}</strong><br>${esc(f.antwoord)}</p>`).join("");
+    }
+    if((c.bronnen||[]).length){
+      h += `<h3>Bronnen</h3><div class="bron">` + c.bronnen.map(b=>
+        b.url ? `<a href="${escAttr(b.url)}" target="_blank" rel="noopener">${esc(b.titel||b.url)}</a>` : `<span>${esc(b.titel)}</span>`
+      ).join("") + `</div>`;
+    }
+    h += `<button class="schakel" onclick="bewerk('${c.id}')">Tekst aanpassen</button></div>`;
+  }
+  if(uit && bewerkId === c.id) h += formulier(c);
+  h += `</div>`;
+  return h;
+}
+
+let bewerkId = null;
+
+function formulier(c){
+  const mt = (c.metaTitle||"").length, md = (c.metaDescription||"").length;
+  const faq = (c.faq||[]).map(f=>`${f.vraag} | ${f.antwoord}`).join("\n");
+  return `<div class="lees">
+    <div class="veld"><label>Titel</label><input id="f-titel" value="${escAttr(c.titel)}"></div>
+    <div class="veld"><label>Titel voor Google <span class="cnt ${mt>60?'over':''}">${mt}/60</span></label><input id="f-mt" value="${escAttr(c.metaTitle)}"></div>
+    <div class="veld"><label>Omschrijving voor Google <span class="cnt ${md>155?'over':''}">${md}/155</span></label><input id="f-md" value="${escAttr(c.metaDescription)}"></div>
+    <div class="veld"><label>Direct antwoord — 40 tot 60 woorden</label><textarea id="f-da" rows="3">${esc(c.directAntwoord)}</textarea></div>
+    <div class="veld"><label>Tekst</label><textarea id="f-body" rows="16">${esc(c.body)}</textarea></div>
+    <div class="veld"><label>FAQ — één per regel, als "vraag | antwoord"</label><textarea id="f-faq" rows="5">${esc(faq)}</textarea></div>
+    <div class="k-acts">
+      <button class="knop primair" onclick="bewaar('${c.id}')" ${bezig?"disabled":""}>${bezig==="bewaren"?"Opslaan…":"Wijzigingen opslaan"}</button>
+      <button class="knop stil" onclick="bewerkId=null;render()">Annuleren</button>
+    </div></div>`;
+}
+
+/* ---------- acties ---------- */
+async function laad(){
+  try{
+    const d = await api(`/api/review?status=${encodeURIComponent(staat.status)}`, { method:"GET" });
+    staat = { status:d.status, aantallen:d.aantallen||{}, concepten:d.concepten||[], klant:d.klant||"" };
+    fout = "";
+  }catch(err){
+    fout = err.message;
+  }
+  render();
+}
+function ganaar(st){ staat.status = st; open = null; bewerkId = null; selectie = new Set(); render(); laad(); }
+function klap(id){ open = (open===id?null:id); bewerkId = null; render(); }
+function bewerk(id){ bewerkId = id; render(); const el = $("f-titel"); if(el) el.focus(); }
+function kies(id){ selectie.has(id) ? selectie.delete(id) : selectie.add(id); render(); }
+function kiesAlles(aan){ selectie = aan ? new Set(staat.concepten.map(c=>c.id)) : new Set(); render(); }
+
+async function zet(id, status){
+  if(bezig) return;
+  bezig = "status"; render();
+  try{
+    await api("/api/review", { method:"PATCH", body: JSON.stringify({ id, status }) });
+    if(open === id) open = null;
+    selectie.delete(id);
+    bezig = ""; await laad();
+  }catch(err){
+    fout = err.message; bezig = ""; render();
+  }
+}
+
+async function batch(status){
+  const ids = [...selectie];
+  if(!ids.length || bezig) return;
+  bezig = "batch"; render();
+  let mis = 0;
+  for(const id of ids){
+    try{ await api("/api/review", { method:"PATCH", body: JSON.stringify({ id, status }) }); }
+    catch(err){ mis++; }
+  }
+  selectie = new Set();
+  fout = mis ? `${mis} van de ${ids.length} zijn niet bijgewerkt. Probeer het opnieuw.` : "";
+  bezig = ""; await laad();
+}
+
+async function bewaar(id){
+  if(bezig) return;
+  const v = (i)=>{ const el = $(i); return el ? el.value : ""; };
+
+  /* EERST alles uitlezen, DAARNA pas render(). Andersom bouwt render() het
+     formulier opnieuw op uit de oude gegevens en verlies je precies de
+     wijziging die net is getypt. */
+  const invoer = {
+    titel: v("f-titel").trim(),
+    metaTitle: v("f-mt").trim(),
+    metaDescription: v("f-md").trim(),
+    directAntwoord: v("f-da").trim(),
+    body: v("f-body"),
+    faq: v("f-faq").split("\n").map(r=>{
+      const i = r.indexOf("|");
+      if(i === -1) return null;
+      return { vraag:r.slice(0,i).trim(), antwoord:r.slice(i+1).trim() };
+    }).filter(f=>f && f.vraag && f.antwoord)
+  };
+
+  bezig = "bewaren"; render();
+  try{
+    await api("/api/review", { method:"PATCH", body: JSON.stringify({ id, data: invoer })});
+    bewerkId = null; bezig = ""; await laad();
+  }catch(err){
+    fout = err.message; bezig = ""; render();
+  }
+}
+
+/* ---------- start ---------- */
+(async function(){
+  await laadMerk();
+  document.title = (MERK.klant ? MERK.klant + " — " : "") + "Content ter goedkeuring";
+  await laad();
+})();
+</script>
+</body>
+</html>

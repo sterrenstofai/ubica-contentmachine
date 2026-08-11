@@ -1,0 +1,14 @@
+{
+  "functions": {
+    "api/content.js": { "maxDuration": 300 },
+    "api/measure.js": { "maxDuration": 300 },
+    "api/cron.js":    { "maxDuration": 300 },
+    "api/brand.js":   { "maxDuration": 15 },
+    "api/drafts.js":  { "maxDuration": 30 },
+    "api/review.js":  { "maxDuration": 30 },
+    "api/config.js":  { "maxDuration": 10 }
+  },
+  "crons": [
+    { "path": "/api/cron", "schedule": "*/30 * * * *" }
+  ]
+}
